@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commander | Kemeted Saveur</title>
+<meta name="description" content="Commandez vos bouteilles de bissap et de bouye Kemeted Saveur.">
+<link rel="icon" href="assets/favicon-32.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1b120d;color:#f3ead7;font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 14px 40px}
+main{max-width:520px;margin:0 auto;border:1px solid #d9b463;padding:28px 20px}
+.k{font-size:13px;letter-spacing:6px;color:#d9b463;text-align:center}
+h1{font:700 36px/1.1 Georgia,serif;text-align:center;margin:14px 0 8px}
+.i{text-align:center;opacity:.85;margin-bottom:8px}
+h2{font:600 20px Georgia,serif;color:#d9b463;margin:28px 0 6px;border-bottom:1px solid #d9b46355;padding-bottom:6px}
+label{display:block;margin-top:14px;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+.row label{margin:0;font-size:16px}
+.row small{display:block;color:#d9b463}
+input,select,textarea{width:100%;margin-top:6px;padding:12px;font:inherit;font-size:16px;color:#1b120d;background:#fdf8ec;border:1px solid #d9b463;border-radius:6px}
+.row select{width:96px;flex:none;margin:0}
+.total{display:flex;justify-content:space-between;font:700 22px Georgia,serif;margin-top:20px}
+button{width:100%;margin-top:24px;padding:16px;font:700 17px system-ui,sans-serif;background:#d9b463;color:#1b120d;border:0;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.6}
+#msg{margin-top:14px;text-align:center}
+.n{font-size:12.5px;opacity:.7;margin-top:16px;text-align:center}
+a{color:#d9b463}
+h3{font:600 17px Georgia,serif;margin-top:20px}
+.h{position:absolute;left:-9999px}
+#merci{display:none;text-align:center;padding:30px 0}
+</style>
+</head>
+<body>
+<main>
+<p class="k">KEMETED SAVEUR</p>
+<h1>Votre commande</h1>
+<p class="i">Choisissez vos bouteilles, nous vous recontactons pour confirmer.</p>
+
+<form id="f" novalidate>
+<h2>Vos bouteilles</h2>
+<h3>Bissap rouge</h3>
+<div class="row"><label for="rouge-p">Petite bouteille<small>7 €</small></label><select id="rouge-p" name="Bissap rouge, petite bouteille" data-p="700"></select></div>
+<div class="row"><label for="rouge-g">Grande bouteille<small>15 €</small></label><select id="rouge-g" name="Bissap rouge, grande bouteille" data-p="1500"></select></div>
+<h3>Bissap blanc</h3>
+<div class="row"><label for="blanc-p">Petite bouteille<small>7 €</small></label><select id="blanc-p" name="Bissap blanc, petite bouteille" data-p="700"></select></div>
+<div class="row"><label for="blanc-g">Grande bouteille<small>15 €</small></label><select id="blanc-g" name="Bissap blanc, grande bouteille" data-p="1500"></select></div>
+<h3>Bouye</h3>
+<div class="row"><label for="bouye-p">Petite bouteille<small>7 €</small></label><select id="bouye-p" name="Bouye, petite bouteille" data-p="700"></select></div>
+<div class="row"><label for="bouye-g">Grande bouteille<small>15 €</small></label><select id="bouye-g" name="Bouye, grande bouteille" data-p="1500"></select></div>
+<div class="total"><span>Total</span><span id="t">0,00 €</span></div>
+
+<h2>Vos coordonnées</h2>
+<label for="nom">Nom et prénom</label><input id="nom" name="Nom" autocomplete="name" required>
+<label for="tel">Téléphone</label><input id="tel" name="Téléphone" type="tel" autocomplete="tel" required>
+<label for="mail">E-mail</label><input id="mail" name="email" type="email" autocomplete="email" required>
+<label for="mode">Récupération</label>
+<select id="mode" name="Récupération" required><option value="">Choisir</option><option>Retrait à Besançon</option><option>Livraison à Besançon (à convenir)</option><option>Autre ville (à convenir)</option></select>
+<label for="mot">Un mot pour nous</label><textarea id="mot" name="Message" rows="3"></textarea>
+<input class="h" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button id="b">Envoyer ma commande</button>
+<p id="msg" role="status"></p>
+<p class="n">Aucun paiement en ligne. Vos informations servent uniquement à traiter votre commande ; elles sont transmises par le service FormSubmit. <a href="politique-de-confidentialite.html">Confidentialité</a></p>
+</form>
+
+<div id="merci"><h2>Merci, votre commande est partie</h2><p>L'équipe Kemeted vous recontacte très vite pour la confirmer.</p><p class="n"><a href="index.html">Découvrir la boutique</a></p></div>
+</main>
+<script>
+var f=document.getElementById('f'),q=[].slice.call(f.querySelectorAll('select[data-p]')),msg=document.getElementById('msg'),b=document.getElementById('b');
+function euros(c){return (c/100).toFixed(2).replace('.',',')+' €'}
+function total(){return q.reduce(function(s,e){return s+e.value*e.dataset.p},0)}
+q.forEach(function(s){for(var i=0;i<=24;i++)s.add(new Option(i,i));s.onchange=function(){document.getElementById('t').textContent=euros(total())}});
+f.onsubmit=function(e){
+  e.preventDefault();
+  if(!total()){msg.textContent='Choisissez au moins une bouteille.';return}
+  if(!f.checkValidity()){f.reportValidity();return}
+  var d=Object.fromEntries(new FormData(f));
+  d['Total']=euros(total());
+  d._subject='Nouvelle commande Kemeted Saveur : '+d.Nom;
+  d._template='table';
+  b.disabled=true;msg.textContent='Envoi en cours…';
+  fetch('https://formsubmit.co/ajax/kemeted.association@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)})
+  .then(function(r){return r.json()})
+  .then(function(r){if(String(r.success)!=='true')throw 0;f.style.display='none';document.getElementById('merci').style.display='block';scrollTo(0,0)})
+  .catch(function(){b.disabled=false;msg.innerHTML='L\'envoi n\'a pas abouti. Appelez-nous au <a href="tel:+33758715276">07 58 71 52 76</a>.'});
+};
+</script>
+</body>
+</html>
